@@ -81,10 +81,6 @@ function afficherCatalogue(): void {
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(
-    ligne.produit.prix * ligne.quantite,
-  )} `;
-
   const boutonMoins = document.createElement("button");
   boutonMoins.type = "button";
   boutonMoins.textContent = "-";
@@ -92,15 +88,18 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     panier = changerQuantite(panier, ligne.produit.id, -1);
     afficherPanier();
   });
-
+  const quantite = document.createElement("span");
+  quantite.textContent = ` ${ligne.quantite} `;
   const boutonPlus = document.createElement("button");
   boutonPlus.type = "button";
   boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
   boutonPlus.addEventListener("click", () => {
     panier = changerQuantite(panier, ligne.produit.id, 1);
     afficherPanier();
   });
-
+  const detail = document.createElement("span");
+  detail.textContent = ` ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
   const boutonRetirer = document.createElement("button");
   boutonRetirer.type = "button";
   boutonRetirer.textContent = "Retirer";
@@ -108,8 +107,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
   });
-
-  li.append(boutonMoins, boutonPlus, boutonRetirer);
+  li.append(boutonMoins, quantite, boutonPlus, detail, boutonRetirer);
   return li;
 }
 

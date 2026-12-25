@@ -1,4 +1,5 @@
 import type { LignePanier, Produit } from "./types.ts";
+
 export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
   const quantite = quantiteDans(panier, produit.id);
   if (quantite >= produit.stock) {
@@ -25,10 +26,12 @@ export function totalPanier(panier: LignePanier[]): number {
   return panier.reduce((somme, ligne) => somme + ligne.produit.prix * ligne.quantite, 0);
 }
 
-export function changerQuantite(panier: LignePanier[], idProduit: number, variation: number): LignePanier[] {
+export function changerQuantite(panier: LignePanier[], idProduit: number, ecart: number): LignePanier[] {
   return panier
     .map((ligne) =>
-      ligne.produit.id === idProduit ? { ...ligne, quantite: ligne.quantite + variation } : ligne,
+      ligne.produit.id === idProduit
+        ? { ...ligne, quantite: Math.min(ligne.quantite + ecart, ligne.produit.stock) }
+        : ligne,
     )
     .filter((ligne) => ligne.quantite > 0);
 }
