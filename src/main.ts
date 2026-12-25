@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, changerQuantite, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -31,26 +31,28 @@ function creerCarte(produit: Produit): HTMLElement {
   const prix = document.createElement("p");
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
+  const reste = produit.stock - quantiteDans(panier, produit.id);
+  const stock = document.createElement("p");
+  stock.className = "stock";
   const bouton = document.createElement("button");
   bouton.type = "button";
   if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
   } else {
+    stock.textContent = reste <= 3 ? `Plus que ${reste} disponible(s)` : `En stock : ${reste}`;
     bouton.textContent = "Ajouter au panier";
   }
   bouton.addEventListener("click", () => {
     panier = ajouterAuPanier(panier, produit);
     afficherPanier();
   });
-  carte.append(titre, prix);
-  if (produit.stock > 0 && produit.stock < 5) {
-    const stock = document.createElement("p");
-    stock.className = "stock";
-    stock.textContent = `Plus que ${produit.stock} en stock`;
-    carte.append(stock);
-  }
-  carte.append(bouton);
+  carte.append(titre, prix, stock, bouton);
   return carte;
 }
 
