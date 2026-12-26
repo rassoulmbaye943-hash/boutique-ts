@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { estTri, formatPrix, trierProduits  } from "./outils.ts";
+import { estTri, formatPrix, trierProduits, panierVersTexte, texteVersPanier, CLE_PANIER } from "./outils.ts";
 import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier, CODE_PROMO, POURCENTAGE_REMISE, codeValide, resumeCommande } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
@@ -28,7 +28,7 @@ const zoneSousTotal = trouver<HTMLElement>("#sous-total");
 const zoneRemise = trouver<HTMLElement>("#remise");
 const zoneLivraison = trouver<HTMLElement>("#livraison");
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(lireSauvegarde(), catalogue);
 let tri: Tri = "aucun";
 let codePromo = "";
 
@@ -131,6 +131,7 @@ function afficherPanier(): void {
   zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
   zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
+  sauvegarder();
   afficherCatalogue();
 }
 champRecherche.addEventListener("input", afficherCatalogue);
@@ -163,6 +164,21 @@ formPromo.addEventListener("submit", (evenement) => {
 
   afficherPanier();
 });
+
+function lireSauvegarde(): string | null {
+  try {
+    return localStorage.getItem(CLE_PANIER);
+  } catch {
+    return null;
+  }
+}
+
+function sauvegarder(): void {
+  try {
+    localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+  } catch {
+  }
+}
 
 afficherCatalogue();
 afficherPanier();
